@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Add Problem{% endblock %}
+{% block page_title %}Add Problem{% endblock %}
+
+{% block content %}
+<div class="form-page">
+    <div class="card form-card">
+        <div class="form-header">
+            <h2>📝 Log a Solved Problem</h2>
+            <p>Track every problem you conquer.</p>
+        </div>
+        <form method="POST" class="form-body">
+            <div class="form-group">
+                <label>Problem Name *</label>
+                <input type="text" name="problem_name" class="input" placeholder="e.g. Two Sum" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Platform *</label>
+                    <select name="platform" class="input" required>
+                        <option value="">Select Platform</option>
+                        <option value="LeetCode">LeetCode</option>
+                        <option value="CodeChef">CodeChef</option>
+                        <option value="HackerRank">HackerRank</option>
+                        <option value="Codeforces">Codeforces</option>
+                        <option value="GeeksForGeeks">GeeksForGeeks</option>
+                        <option value="InterviewBit">InterviewBit</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Difficulty *</label>
+                    <select name="difficulty" class="input" required>
+                        <option value="">Select Difficulty</option>
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Topic *</label>
+                    <select name="topic" class="input" required>
+                        <option value="">Select Topic</option>
+                        {% for t in ['Array','String','Stack','Queue','Linked List','Tree','Graph','DP','Greedy','Binary Search','Hashing','Recursion','Sorting','Two Pointers','Sliding Window','Backtracking','Math','Bit Manipulation'] %}
+                        <option value="{{ t }}">{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Date Solved *</label>
+                    <input type="date" name="date_solved" class="input" required id="dateSolved">
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg">✅ Save Problem</button>
+                <a href="{{ url_for('problems') }}" class="btn btn-ghost btn-lg">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    document.getElementById('dateSolved').valueAsDate = new Date();
+</script>
+{% endblock %}

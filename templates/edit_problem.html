@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Edit Problem{% endblock %}
+{% block page_title %}Edit Problem{% endblock %}
+
+{% block content %}
+<div class="form-page">
+    <div class="card form-card">
+        <div class="form-header">
+            <h2>✏️ Edit Problem</h2>
+            <p>Update your problem entry.</p>
+        </div>
+        <form method="POST" class="form-body">
+            <div class="form-group">
+                <label>Problem Name *</label>
+                <input type="text" name="problem_name" class="input" value="{{ problem['problem_name'] }}" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Platform *</label>
+                    <select name="platform" class="input" required>
+                        {% for p in ['LeetCode','CodeChef','HackerRank','Codeforces','GeeksForGeeks','InterviewBit'] %}
+                        <option value="{{ p }}" {% if problem['platform'] == p %}selected{% endif %}>{{ p }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Difficulty *</label>
+                    <select name="difficulty" class="input" required>
+                        {% for d in ['Easy','Medium','Hard'] %}
+                        <option value="{{ d }}" {% if problem['difficulty'] == d %}selected{% endif %}>{{ d }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Topic *</label>
+                    <select name="topic" class="input" required>
+                        {% for t in ['Array','String','Stack','Queue','Linked List','Tree','Graph','DP','Greedy','Binary Search','Hashing','Recursion','Sorting','Two Pointers','Sliding Window','Backtracking','Math','Bit Manipulation'] %}
+                        <option value="{{ t }}" {% if problem['topic'] == t %}selected{% endif %}>{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Date Solved *</label>
+                    <input type="date" name="date_solved" class="input" value="{{ problem['date_solved'] }}" required>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg">💾 Update Problem</button>
+                <a href="{{ url_for('problems') }}" class="btn btn-ghost btn-lg">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

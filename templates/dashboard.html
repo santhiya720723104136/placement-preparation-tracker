@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Hero Stats -->
+<div class="stats-grid">
+    <div class="stat-card stat-primary">
+        <div class="stat-icon">🧩</div>
+        <div class="stat-body">
+            <div class="stat-value">{{ total }}</div>
+            <div class="stat-label">Problems Solved</div>
+        </div>
+        <div class="stat-badge">Total</div>
+    </div>
+    <div class="stat-card stat-green">
+        <div class="stat-icon">✅</div>
+        <div class="stat-body">
+            <div class="stat-value">{{ easy }}</div>
+            <div class="stat-label">Easy</div>
+        </div>
+        <div class="stat-badge">Easy</div>
+    </div>
+    <div class="stat-card stat-orange">
+        <div class="stat-icon">⚡</div>
+        <div class="stat-body">
+            <div class="stat-value">{{ medium }}</div>
+            <div class="stat-label">Medium</div>
+        </div>
+        <div class="stat-badge">Med</div>
+    </div>
+    <div class="stat-card stat-red">
+        <div class="stat-icon">🔥</div>
+        <div class="stat-body">
+            <div class="stat-value">{{ hard }}</div>
+            <div class="stat-label">Hard</div>
+        </div>
+        <div class="stat-badge">Hard</div>
+    </div>
+    <div class="stat-card stat-blue">
+        <div class="stat-icon">⏱</div>
+        <div class="stat-body">
+            <div class="stat-value">{{ "%.1f"|format(today_hours) }}h</div>
+            <div class="stat-label">Today's Study</div>
+        </div>
+        <div class="stat-badge">Today</div>
+    </div>
+    <div class="stat-card stat-purple">
+        <div class="stat-icon">🔆</div>
+        <div class="stat-body">
+            <div class="stat-value">{{ streak.current }}</div>
+            <div class="stat-label">Day Streak</div>
+        </div>
+        <div class="stat-badge">{{ streak.longest }} best</div>
+    </div>
+</div>
+
+<!-- Goal Progress + Recent Problems -->
+<div class="two-col-grid">
+    <div class="card">
+        <div class="card-header">
+            <h3>🏆 Goal Progress</h3>
+            <a href="{{ url_for('goals') }}" class="card-link">Manage →</a>
+        </div>
+        {% for g in goals %}
+        {% set pct = [(g['current'] / g['target'] * 100), 100]|min|int %}
+        <div class="goal-item">
+            <div class="goal-meta">
+                <span class="goal-title">{{ g['title'] }}</span>
+                <span class="goal-count">{{ g['current'] }} / {{ g['target'] }}</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill {% if pct >= 100 %}done{% elif pct >= 60 %}good{% elif pct >= 30 %}mid{% endif %}"
+                     style="width: {{ pct }}%"></div>
+            </div>
+            <span class="goal-pct">{{ pct }}%</span>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3>🕒 Recently Solved</h3>
+            <a href="{{ url_for('problems') }}" class="card-link">View All →</a>
+        </div>
+        <div class="recent-list">
+            {% for p in recent %}
+            <div class="recent-item">
+                <div class="recent-meta">
+                    <span class="recent-name">{{ p['problem_name'] }}</span>
+                    <span class="diff-tag diff-{{ p['difficulty']|lower }}">{{ p['difficulty'] }}</span>
+                </div>
+                <div class="recent-sub">
+                    <span class="topic-chip">{{ p['topic'] }}</span>
+                    <span class="platform-tag plat-{{ p['platform']|lower|replace(' ','') }}">{{ p['platform'] }}</span>
+                    <span class="recent-date">{{ p['date_solved'] }}</span>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>No problems yet. <a href="{{ url_for('add_problem') }}">Add your first one →</a></p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card quick-actions">
+    <h3>Quick Actions</h3>
+    <div class="action-grid">
+        <a href="{{ url_for('add_problem') }}" class="action-btn">
+            <span>➕</span> Log Problem
+        </a>
+        <a href="{{ url_for('study_hours') }}" class="action-btn">
+            <span>📝</span> Log Study Hours
+        </a>
+        <a href="{{ url_for('analytics') }}" class="action-btn">
+            <span>📊</span> View Analytics
+        </a>
+        <a href="{{ url_for('goals') }}" class="action-btn">
+            <span>🎯</span> Update Goals
+        </a>
+    </div>
+</div>
+{% endblock %}

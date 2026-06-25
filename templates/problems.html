@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}DSA Problems{% endblock %}
+{% block page_title %}DSA Problem Tracker{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+    <form method="GET" class="filter-form">
+        <div class="search-wrap">
+            <input type="text" name="search" placeholder="Search problems…" value="{{ search }}" class="input search-input">
+        </div>
+        <select name="topic" class="input select-input">
+            <option value="">All Topics</option>
+            {% for t in topics %}
+            <option value="{{ t['topic'] }}" {% if t['topic'] == selected_topic %}selected{% endif %}>{{ t['topic'] }}</option>
+            {% endfor %}
+        </select>
+        <select name="difficulty" class="input select-input">
+            <option value="">All Difficulties</option>
+            <option value="Easy" {% if selected_diff == 'Easy' %}selected{% endif %}>Easy</option>
+            <option value="Medium" {% if selected_diff == 'Medium' %}selected{% endif %}>Medium</option>
+            <option value="Hard" {% if selected_diff == 'Hard' %}selected{% endif %}>Hard</option>
+        </select>
+        <button type="submit" class="btn btn-secondary">Filter</button>
+        <a href="{{ url_for('problems') }}" class="btn btn-ghost">Clear</a>
+    </form>
+    <a href="{{ url_for('add_problem') }}" class="btn btn-primary">+ Add Problem</a>
+</div>
+
+<div class="card">
+    <div class="table-meta">
+        <span>{{ problems|length }} problems found</span>
+    </div>
+    {% if problems %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Problem</th>
+                    <th>Platform</th>
+                    <th>Difficulty</th>
+                    <th>Topic</th>
+                    <th>Date Solved</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in problems %}
+                <tr>
+                    <td class="mono">{{ loop.index }}</td>
+                    <td class="problem-name">{{ p['problem_name'] }}</td>
+                    <td><span class="platform-tag plat-{{ p['platform']|lower|replace(' ','') }}">{{ p['platform'] }}</span></td>
+                    <td><span class="diff-tag diff-{{ p['difficulty']|lower }}">{{ p['difficulty'] }}</span></td>
+                    <td><span class="topic-chip">{{ p['topic'] }}</span></td>
+                    <td class="mono date-col">{{ p['date_solved'] }}</td>
+                    <td class="actions-col">
+                        <a href="{{ url_for('edit_problem', pid=p['id']) }}" class="action-icon edit-btn" title="Edit">✏️</a>
+                        <form method="POST" action="{{ url_for('delete_problem', pid=p['id']) }}"
+                              style="display:inline" onsubmit="return confirm('Delete this problem?')">
+                            <button type="submit" class="action-icon del-btn" title="Delete">🗑</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">🧩</div>
+        <p>No problems found.</p>
+        <a href="{{ url_for('add_problem') }}" class="btn btn-primary">Add Your First Problem</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

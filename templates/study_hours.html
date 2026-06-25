@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Study Hours{% endblock %}
+{% block page_title %}Study Hours Tracker{% endblock %}
+
+{% block content %}
+<div class="two-col-grid">
+    <!-- Log Form -->
+    <div class="card">
+        <div class="card-header"><h3>📝 Log Today's Hours</h3></div>
+        <form method="POST" class="study-form">
+            <div class="form-group">
+                <label>Date</label>
+                <input type="date" name="study_date" class="input" value="{{ today }}" required>
+            </div>
+            <div class="hours-grid">
+                <div class="hour-input-group">
+                    <label>DSA</label>
+                    <div class="hour-input-wrap">
+                        <input type="number" name="dsa" class="input hour-input" 
+                               value="{{ today_rec['dsa'] if today_rec else '' }}"
+                               step="0.5" min="0" max="16" placeholder="0">
+                        <span class="hour-unit">hrs</span>
+                    </div>
+                </div>
+                <div class="hour-input-group">
+                    <label>Aptitude</label>
+                    <div class="hour-input-wrap">
+                        <input type="number" name="aptitude" class="input hour-input"
+                               value="{{ today_rec['aptitude'] if today_rec else '' }}"
+                               step="0.5" min="0" max="16" placeholder="0">
+                        <span class="hour-unit">hrs</span>
+                    </div>
+                </div>
+                <div class="hour-input-group">
+                    <label>Python</label>
+                    <div class="hour-input-wrap">
+                        <input type="number" name="python" class="input hour-input"
+                               value="{{ today_rec['python'] if today_rec else '' }}"
+                               step="0.5" min="0" max="16" placeholder="0">
+                        <span class="hour-unit">hrs</span>
+                    </div>
+                </div>
+                <div class="hour-input-group">
+                    <label>Core Subjects</label>
+                    <div class="hour-input-wrap">
+                        <input type="number" name="core_subjects" class="input hour-input"
+                               value="{{ today_rec['core_subjects'] if today_rec else '' }}"
+                               step="0.5" min="0" max="16" placeholder="0">
+                        <span class="hour-unit">hrs</span>
+                    </div>
+                </div>
+            </div>
+            <div class="total-preview">
+                Total: <strong id="totalHours">0</strong> hrs
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Save Hours</button>
+        </form>
+    </div>
+
+    <!-- Monthly Summary -->
+    <div class="card">
+        <div class="card-header"><h3>📅 30-Day Summary</h3></div>
+        {% if monthly_sum %}
+        <div class="monthly-grid">
+            {% set labels = ['DSA', 'Aptitude', 'Python', 'Core Subjects'] %}
+            {% set colors = ['primary', 'green', 'orange', 'purple'] %}
+            {% for i in range(4) %}
+            <div class="monthly-card mc-{{ colors[i] }}">
+                <div class="mc-value">{{ "%.1f"|format(monthly_sum[i]) }}h</div>
+                <div class="mc-label">{{ labels[i] }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="monthly-total">
+            Total: <strong>{{ "%.1f"|format(monthly_sum[0] + monthly_sum[1] + monthly_sum[2] + monthly_sum[3]) }}h</strong> this month
+        </div>
+        {% endif %}
+
+        <div class="card-header" style="margin-top:1.5rem"><h3>📈 This Week</h3></div>
+        {% if weekly %}
+        <div class="table-wrap">
+            <table class="data-table compact-table">
+                <thead>
+                    <tr><th>Date</th><th>DSA</th><th>Apt</th><th>Py</th><th>Core</th><th>Total</th></tr>
+                </thead>
+                <tbody>
+                    {% for r in weekly %}
+                    <tr>
+                        <td class="mono">{{ r['study_date'] }}</td>
+                        <td>{{ r['dsa'] }}h</td>
+                        <td>{{ r['aptitude'] }}h</td>
+                        <td>{{ r['python'] }}h</td>
+                        <td>{{ r['core_subjects'] }}h</td>
+                        <td><strong>{{ "%.1f"|format(r['total']) }}h</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><p>No study hours logged this week.</p></div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- History Table -->
+<div class="card">
+    <div class="card-header"><h3>🗓 Recent History (Last 30 Days)</h3></div>
+    {% if records %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>DSA</th>
+                    <th>Aptitude</th>
+                    <th>Python</th>
+                    <th>Core Subjects</th>
+                    <th>Total Hours</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in records %}
+                <tr>
+                    <td class="mono">{{ r['study_date'] }}</td>
+                    <td>{{ r['dsa'] }}h</td>
+                    <td>{{ r['aptitude'] }}h</td>
+                    <td>{{ r['python'] }}h</td>
+                    <td>{{ r['core_subjects'] }}h</td>
+                    <td><strong>{{ "%.1f"|format(r['dsa'] + r['aptitude'] + r['python'] + r['core_subjects']) }}h</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+const inputs = document.querySelectorAll('.hour-input');
+const total = document.getElementById('totalHours');
+function updateTotal() {
+    let sum = 0;
+    inputs.forEach(i => sum += parseFloat(i.value || 0));
+    total.textContent = sum.toFixed(1);
+}
+inputs.forEach(i => i.addEventListener('input', updateTotal));
+updateTotal();
+</script>
+{% endblock %}

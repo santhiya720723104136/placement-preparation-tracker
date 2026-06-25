@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block page_title %}Progress Analytics{% endblock %}
+
+{% block content %}
+<div class="analytics-grid">
+    <!-- Problems per week -->
+    <div class="card chart-card">
+        <div class="card-header"><h3>📈 Problems Solved per Week</h3></div>
+        <canvas id="weeklyChart" height="180"></canvas>
+    </div>
+
+    <!-- Difficulty distribution -->
+    <div class="card chart-card">
+        <div class="card-header"><h3>🎯 Difficulty Distribution</h3></div>
+        <canvas id="diffChart" height="180"></canvas>
+    </div>
+
+    <!-- Topic distribution -->
+    <div class="card chart-card chart-wide">
+        <div class="card-header"><h3>🗺 Topic-wise Distribution</h3></div>
+        <canvas id="topicChart" height="140"></canvas>
+    </div>
+
+    <!-- Study hours trend -->
+    <div class="card chart-card chart-wide">
+        <div class="card-header"><h3>⏱ Study Hours Trend (Last 14 Days)</h3></div>
+        <canvas id="hoursChart" height="140"></canvas>
+    </div>
+
+    <!-- Platform distribution -->
+    <div class="card chart-card">
+        <div class="card-header"><h3>🌐 Platform Distribution</h3></div>
+        <canvas id="platChart" height="180"></canvas>
+    </div>
+
+    <!-- Streak Info -->
+    <div class="card chart-card" id="streakCard">
+        <div class="card-header"><h3>🔥 Streak Info</h3></div>
+        <div class="streak-display">
+            <div class="streak-circle" id="currentStreak">—</div>
+            <div class="streak-label">Current Streak</div>
+            <div class="streak-best">Best: <span id="longestStreak">—</span> days</div>
+        </div>
+    </div>
+</div>
+
+<script>
+const PALETTE = {
+    primary: '#6366f1',
+    green:   '#22c55e',
+    orange:  '#f59e0b',
+    red:     '#ef4444',
+    blue:    '#3b82f6',
+    purple:  '#a855f7',
+    teal:    '#14b8a6',
+    pink:    '#ec4899',
+    indigo:  '#818cf8',
+    lime:    '#84cc16',
+};
+const COLORS = Object.values(PALETTE);
+
+function rgba(hex, a) {
+    const r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+    return `rgba(${r},${g},${b},${a})`;
+}
+
+const defaults = {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8', font: { family: 'Inter', size: 12 } } } },
+    scales: {
+        x: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' } },
+        y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' } }
+    }
+};
+
+async function loadAnalytics() {
+    const res  = await fetch('/api/analytics');
+    const data = await res.json();
+
+    // Weekly problems
+    new Chart(document.getElementById('weeklyChart'), {
+        type: 'bar',
+        data: {
+            labels: data.weeks.map(w => w.label),
+            datasets: [{
+                label: 'Problems Solved',
+                data: data.weeks.map(w => w.count),
+                backgroundColor: rgba(PALETTE.primary, 0.7),
+                borderColor: PALETTE.primary,
+                borderWidth: 2,
+                borderRadius: 6,
+            }]
+        },
+        options: { ...defaults, plugins: { ...defaults.plugins, legend: { display: false } } }
+    });
+
+    // Difficulty doughnut
+    new Chart(document.getElementById('diffChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Easy', 'Medium', 'Hard'],
+            datasets: [{
+                data: [data.diffs.Easy||0, data.diffs.Medium||0, data.diffs.Hard||0],
+                backgroundColor: [rgba(PALETTE.green,0.8), rgba(PALETTE.orange,0.8), rgba(PALETTE.red,0.8)],
+                borderColor: ['#0f172a'],
+                borderWidth: 3,
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8' } } },
+                   cutout: '65%' }
+    });
+
+    // Topic bar
+    new Chart(document.getElementById('topicChart'), {
+        type: 'bar',
+        data: {
+            labels: data.topics.map(t => t.topic),
+            datasets: [{
+                label: 'Problems',
+                data: data.topics.map(t => t.count),
+                backgroundColor: data.topics.map((_,i) => rgba(COLORS[i % COLORS.length], 0.75)),
+                borderColor: data.topics.map((_,i) => COLORS[i % COLORS.length]),
+                borderWidth: 2,
+                borderRadius: 4,
+            }]
+        },
+        options: { ...defaults, indexAxis: 'y',
+                   plugins: { ...defaults.plugins, legend: { display: false } } }
+    });
+
+    // Study hours stacked line
+    new Chart(document.getElementById('hoursChart'), {
+        type: 'line',
+        data: {
+            labels: data.hours.map(h => h.study_date),
+            datasets: [
+                { label: 'DSA',          data: data.hours.map(h=>h.dsa),          borderColor: PALETTE.primary, backgroundColor: rgba(PALETTE.primary,0.1), fill: true, tension: 0.4 },
+                { label: 'Aptitude',     data: data.hours.map(h=>h.aptitude),     borderColor: PALETTE.orange,  backgroundColor: rgba(PALETTE.orange,0.1),  fill: true, tension: 0.4 },
+                { label: 'Python',       data: data.hours.map(h=>h.python),        borderColor: PALETTE.green,   backgroundColor: rgba(PALETTE.green,0.1),   fill: true, tension: 0.4 },
+                { label: 'Core Subjects',data: data.hours.map(h=>h.core_subjects), borderColor: PALETTE.purple,  backgroundColor: rgba(PALETTE.purple,0.1),  fill: true, tension: 0.4 },
+            ]
+        },
+        options: defaults
+    });
+
+    // Platform pie
+    const platLabels = Object.keys(data.platforms);
+    const platVals   = Object.values(data.platforms);
+    new Chart(document.getElementById('platChart'), {
+        type: 'pie',
+        data: {
+            labels: platLabels,
+            datasets: [{
+                data: platVals,
+                backgroundColor: platLabels.map((_,i) => rgba(COLORS[i],0.8)),
+                borderColor: '#0f172a',
+                borderWidth: 3,
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8' } } } }
+    });
+
+    // Streak
+    const streak = await fetch('/api/streak').then(r=>r.json());
+    document.getElementById('currentStreak').textContent = streak.current;
+    document.getElementById('longestStreak').textContent = streak.longest;
+}
+
+loadAnalytics();
+</script>
+{% endblock %}

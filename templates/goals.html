@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Goals{% endblock %}
+{% block page_title %}Goal Tracker{% endblock %}
+
+{% block content %}
+<div class="two-col-grid">
+    <!-- Add Goal Form -->
+    <div class="card">
+        <div class="card-header"><h3>➕ Set a New Goal</h3></div>
+        <form method="POST" class="form-body">
+            <input type="hidden" name="action" value="add">
+            <div class="form-group">
+                <label>Goal Title *</label>
+                <input type="text" name="title" class="input" placeholder="e.g. 300 LeetCode Problems" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Target *</label>
+                    <input type="number" name="target" class="input" min="1" placeholder="300" required>
+                </div>
+                <div class="form-group">
+                    <label>Current Progress</label>
+                    <input type="number" name="current" class="input" min="0" placeholder="0">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Category *</label>
+                <select name="category" class="input">
+                    <option value="DSA">DSA</option>
+                    <option value="Aptitude">Aptitude</option>
+                    <option value="Python">Python</option>
+                    <option value="Core">Core Subjects</option>
+                    <option value="Interview">Interview Prep</option>
+                    <option value="General">General</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%">🎯 Add Goal</button>
+        </form>
+    </div>
+
+    <!-- Category Legend -->
+    <div class="card">
+        <div class="card-header"><h3>📌 Tips for Goal Setting</h3></div>
+        <div class="tips-list">
+            <div class="tip-item">
+                <span class="tip-icon">🧩</span>
+                <div>
+                    <strong>DSA Goals</strong>
+                    <p>Aim for 300+ LeetCode problems before placements. Focus on medium difficulty.</p>
+                </div>
+            </div>
+            <div class="tip-item">
+                <span class="tip-icon">🧠</span>
+                <div>
+                    <strong>Aptitude Goals</strong>
+                    <p>Solve 100+ quantitative aptitude problems. Focus on speed and accuracy.</p>
+                </div>
+            </div>
+            <div class="tip-item">
+                <span class="tip-icon">🐍</span>
+                <div>
+                    <strong>Python Goals</strong>
+                    <p>Build 5+ mini projects and solve 50+ coding challenges in Python.</p>
+                </div>
+            </div>
+            <div class="tip-item">
+                <span class="tip-icon">📚</span>
+                <div>
+                    <strong>Core Subjects</strong>
+                    <p>Cover OS, DBMS, CN, and OOP thoroughly — frequently asked in tech interviews.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Goals List -->
+{% set categories = goals | map(attribute='category') | list | unique | list %}
+{% for cat in ['DSA','Aptitude','Python','Core','Interview','General'] %}
+{% set cat_goals = goals | selectattr('category', 'equalto', cat) | list %}
+{% if cat_goals %}
+<div class="card goals-section">
+    <div class="card-header">
+        <h3>{{ {'DSA':'🧩 DSA', 'Aptitude':'🧠 Aptitude', 'Python':'🐍 Python', 'Core':'📚 Core Subjects', 'Interview':'🎤 Interview', 'General':'📋 General'}[cat] }}</h3>
+    </div>
+    <div class="goals-grid">
+        {% for g in cat_goals %}
+        {% set pct = [(g['current'] / g['target'] * 100), 100]|min|int %}
+        <div class="goal-card {% if pct >= 100 %}goal-done{% endif %}">
+            <div class="goal-card-header">
+                <h4>{{ g['title'] }}</h4>
+                {% if pct >= 100 %}<span class="done-badge">✅ Complete</span>{% endif %}
+            </div>
+            <div class="goal-progress-area">
+                <div class="goal-numbers">
+                    <span class="goal-current">{{ g['current'] }}</span>
+                    <span class="goal-sep">/</span>
+                    <span class="goal-target">{{ g['target'] }}</span>
+                </div>
+                <div class="progress-track big-track">
+                    <div class="progress-fill {% if pct >= 100 %}done{% elif pct >= 60 %}good{% elif pct >= 30 %}mid{% endif %}"
+                         style="width:{{ pct }}%"></div>
+                </div>
+                <div class="goal-pct-big">{{ pct }}%</div>
+            </div>
+            <div class="goal-card-actions">
+                <form method="POST" class="inline-form">
+                    <input type="hidden" name="action" value="update">
+                    <input type="hidden" name="goal_id" value="{{ g['id'] }}">
+                    <input type="number" name="current" value="{{ g['current'] }}" min="0" max="{{ g['target'] }}" class="input small-input">
+                    <button type="submit" class="btn btn-sm btn-primary">Update</button>
+                </form>
+                <form method="POST" class="inline-form" onsubmit="return confirm('Delete this goal?')">
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="goal_id" value="{{ g['id'] }}">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endfor %}
+{% endblock %}
